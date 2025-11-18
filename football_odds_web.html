@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Football Odds Calculator - Web</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial; padding:20px; max-width:720px; margin:auto; }
+    .card { border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.08); padding:18px; }
+    label { display:block; margin-top:12px; font-weight:600; }
+    input, select { padding:8px 10px; font-size:16px; width:100%; margin-top:6px; box-sizing:border-box; border-radius:8px; border:1px solid #ddd; }
+    button { margin-top:14px; padding:10px 14px; font-size:16px; border-radius:8px; cursor:pointer; }
+    .result { margin-top:16px; font-weight:700; font-size:18px; }
+    .green { color: #0a7d3a; }
+    .red { color: #c62f2f; }
+    .row { display:flex; gap:10px; }
+    .col { flex:1; }
+  </style>
+</head>
+<body>
+  <h2>Football Odds Calculator (Web)</h2>
+  <div class="card">
+    <label>ประเภทค่าน้ำ</label>
+    <select id="oddsType"><option>MY</option><option>HK</option><option>EU</option></select>
+
+    <label>ค่าน้ำ</label>
+    <input id="odds" type="number" step="0.01" placeholder="ตัวอย่าง: -0.85 หรือ 1.85 หรือ 0.92">
+
+    <label>จำนวนเงินเดิมพัน</label>
+    <input id="stake" type="number" step="0.01" placeholder="1000">
+
+    <div class="row">
+      <div class="col">
+        <label>ผล</label>
+        <select id="resultType"><option value="W">ชนะ (W)</option><option value="L">แพ้ (L)</option></select>
+      </div>
+      <div class="col" style="align-self:end;">
+        <button id="calcBtn">คำนวณ</button>
+      </div>
+    </div>
+
+    <div id="output" class="result"></div>
+
+    <div style="margin-top:10px; font-size:13px; color:#555;">
+      ตัวอย่าง: MY -0.85, HK 0.92, EU 1.85
+    </div>
+  </div>
+
+<script>
+function calculate_profit(type, odds, stake, win){
+  odds = Number(odds);
+  stake = Number(stake);
+  type = type.toLowerCase();
+  if(isNaN(odds) || isNaN(stake)) return null;
+
+  if(type === "my"){
+    if(win){
+      if(odds > 0) return stake * odds;
+      else return stake;
+    }else{
+      if(odds > 0) return -stake;
+      else return -Math.abs(stake * odds);
+    }
+  } else if(type === "hk"){
+    if(win) return stake * odds;
+    else return -stake;
+  } else if(type === "eu"){
+    if(win) return stake * (odds - 1);
+    else return -stake;
+  } else return null;
+}
+
+document.getElementById("calcBtn").addEventListener("click", function(){
+  var type = document.getElementById("oddsType").value;
+  var odds = document.getElementById("odds").value;
+  var stake = document.getElementById("stake").value;
+  var result = document.getElementById("resultType").value;
+  var win = result === "W";
+
+  var profit = calculate_profit(type, odds, stake, win);
+  var out = document.getElementById("output");
+  if(profit === null){
+    out.textContent = "กรุณากรอกค่าน้ำและจำนวนเงินเดิมพันให้ถูกต้อง";
+    out.className = "result red";
+    return;
+  }
+  var formatted = profit.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  if(profit >= 0){
+    out.className = "result green";
+    out.textContent = "กำไร: " + formatted + " บาท";
+  } else {
+    out.className = "result red";
+    out.textContent = "ขาดทุน: " + formatted + " บาท";
+  }
+});
+</script>
+</body>
+</html>
